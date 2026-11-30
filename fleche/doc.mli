@@ -167,6 +167,15 @@ val check :
 
 (** [save ~doc] will save [doc] .vo file. It will fail if proofs are open, or if
     the document completion status is not [Yes] *)
+val save_with :
+     ?allow_errors:bool
+  -> ?out_vo:string
+  -> ?out_glob:string
+  -> token:Coq.Limits.Token.t
+  -> doc:t
+  -> unit
+  -> (Coq.Save.save_result, Coq.Loc_t.t) Coq.Protect.E.t
+
 val save :
   token:Coq.Limits.Token.t -> doc:t -> (unit, Coq.Loc_t.t) Coq.Protect.E.t
 
