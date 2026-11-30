@@ -8,6 +8,29 @@
 (* Rocq Language Server Protocol: Rocq Save .vo API                     *)
 (************************************************************************)
 
+type dep_info =
+  { dirpath : string
+  ; path : string
+  ; digest : string
+  }
+
+type save_result =
+  { vo : string
+  ; glob : string option
+  ; ldir : string
+  ; deps : dep_info list
+  }
+
+val save_vo_with :
+     ?out_vo:string
+  -> ?out_glob:string
+  -> token:Limits.Token.t
+  -> st:State.t
+  -> ldir:Names.DirPath.t
+  -> in_file:string
+  -> unit
+  -> (save_result, Loc.t) Protect.E.t
+
 val save_vo :
      token:Limits.Token.t
   -> st:State.t
