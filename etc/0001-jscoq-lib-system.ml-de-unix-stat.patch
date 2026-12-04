@@ -8,19 +8,19 @@ Subject: [PATCH] [jscoq] [lib/system.ml] de-unix-stat
  1 file changed, 4 insertions(+), 4 deletions(-)
 
 diff --git a/lib/system.ml b/lib/system.ml
-index 8f1315c159..a2473c11c9 100644
+index cc70903e62..0211261556 100644
 --- a/lib/system.ml
 +++ b/lib/system.ml
-@@ -69,10 +69,10 @@ let apply_subdir f path name =
-   let base = try Filename.chop_extension name with Invalid_argument _ -> name in
-   if ok_dirname base then
+@@ -70,10 +70,10 @@ let apply_subdir ~all_files f path name =
+   let ok = ok_dirname base in
+   if ok || (all_files && name.[0] != '.') then
      let path = if path = "." then name else path//name in
 -    match try (Unix.stat path).Unix.st_kind with Unix.Unix_error _ -> Unix.S_BLK with
--    | Unix.S_DIR when name = base -> f (FileDir (path,name))
+-    | Unix.S_DIR when ok && name = base -> f (FileDir (path,name))
 -    | Unix.S_REG -> f (FileRegular name)
 -    | _ -> ()
-+    if Sys.is_directory path && name = base then
-+      f (FileDir (path,name))
++    if Sys.is_directory path then
++      if ok && name = base then f (FileDir (path,name))
 +    else
 +      f (FileRegular name)
  
