@@ -192,19 +192,6 @@ module A16 = struct
 end
 let ser_wit_hintbases = let module M = Ser_genarg.GS(A16) in M.genser
 
-module A17 = struct
-  type t = Ser_libnames.qualid Ser_hints.hints_path_gen
-  [@@deriving sexp,hash,compare]
-end
-let ser_wit_hintbases_path = let module M = Ser_genarg.GSV(A17) in M.genser
-
-module A19 = struct
-  type t = string list option
-  [@@deriving sexp,hash,compare]
-end
-
-let ser_wit_opthints = let module M = Ser_genarg.GSV(A19) in M.genser
-
 (* G_rewrite *)
 
 module G_rewrite = struct
@@ -236,22 +223,6 @@ end
 let ser_wit_rewstrategy = let module M = Ser_genarg.GS(GT2) in M.genser
 
 end
-
-let ser_wit_debug =
-  let open Sexplib.Conv in
-  Ser_genarg.mk_vernac_arg sexp_of_bool bool_of_sexp hash_fold_bool compare_bool
-
-module SWESS = struct
-  type t = Ser_class_tactics.search_strategy option
-  [@@deriving sexp,hash,compare]
-end
-let ser_wit_eauto_search_strategy = let module M = Ser_genarg.GSV(SWESS) in M.genser
-
-module SWWT = struct
-  type t = Gentactic.raw_generic_tactic option
-  [@@deriving sexp,hash,compare]
-end
-let ser_wit_withtac = let module M = Ser_genarg.GSV(SWWT) in M.genser
 
 (* extraargs *)
 
@@ -391,16 +362,9 @@ let register () =
 
   Ser_genarg.register_genser G_auto.wit_auto_using ser_wit_auto_using;
   Ser_genarg.register_genser G_auto.wit_hintbases ser_wit_hintbases;
-  Ser_genarg.register_genser G_proofs.wit_hints_path_entry ser_wit_hintbases_path;
-  Ser_genarg.register_genser G_proofs.wit_opthints ser_wit_opthints;
 
   Ser_genarg.register_genser G_rewrite.wit_binders G_rewrite.ser_wit_binders;
   Ser_genarg.register_genser G_rewrite.wit_rewstrategy G_rewrite.ser_wit_rewstrategy;
-
-  Ser_genarg.register_genser G_proofs.wit_debug ser_wit_debug;
-  Ser_genarg.register_genser G_proofs.wit_eauto_search_strategy ser_wit_eauto_search_strategy;
-
-  Ser_genarg.register_genser G_obligations.wit_withtac ser_wit_withtac;
 
   Ser_genarg.register_genser Extraargs.wit_by_arg_tac ser_wit_by_arg_tac;
   (* XXX: seems gone from Coq *)

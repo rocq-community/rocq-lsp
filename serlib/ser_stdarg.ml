@@ -16,10 +16,14 @@
 (* Written by: Emilio J. Gallego Arias and others                       *)
 (************************************************************************)
 
+open Ppx_hash_lib.Std.Hash.Builtin
+open Ppx_compare_lib.Builtin
+
 open Sexplib.Conv
 
 module Names      = Ser_names
 module Genredexpr = Ser_genredexpr
+module Gentactic    = Ser_gentactic
 
 let ser_wit_unit   = Ser_genarg.mk_uniform sexp_of_unit unit_of_sexp Ppx_hash_lib.Std.Hash.Builtin.hash_fold_unit Ppx_compare_lib.Builtin.compare_unit
 let ser_wit_bool   = Ser_genarg.mk_uniform sexp_of_bool bool_of_sexp Ppx_hash_lib.Std.Hash.Builtin.hash_fold_bool Ppx_compare_lib.Builtin.compare_bool
@@ -186,6 +190,35 @@ let ser_wit_clause_dft_concl = Ser_genarg.{
 
   }
 
+module A17 = struct
+  type t = Ser_libnames.qualid Ser_hints.hints_path_gen
+  [@@deriving sexp,hash,compare]
+end
+let ser_wit_hintbases_path = let module M = Ser_genarg.GSV(A17) in M.genser
+
+module A19 = struct
+  type t = string list option
+  [@@deriving sexp,hash,compare]
+end
+
+let ser_wit_opthints = let module M = Ser_genarg.GSV(A19) in M.genser
+
+let ser_wit_debug =
+  let open Sexplib.Conv in
+  Ser_genarg.mk_vernac_arg sexp_of_bool bool_of_sexp hash_fold_bool compare_bool
+
+module SWESS = struct
+  type t = Ser_class_tactics.search_strategy option
+  [@@deriving sexp,hash,compare]
+end
+let ser_wit_eauto_search_strategy = let module M = Ser_genarg.GSV(SWESS) in M.genser
+
+module SWWT = struct
+  type t = Gentactic.raw_generic_tactic option
+  [@@deriving sexp,hash,compare]
+end
+let ser_wit_withtac = let module M = Ser_genarg.GSV(SWWT) in M.genser
+
 let register () =
 
   Ser_genarg.register_genser Stdarg.wit_bool ser_wit_bool;
@@ -204,6 +237,12 @@ let register () =
   Ser_genarg.register_genser Stdarg.wit_string ser_wit_string;
   Ser_genarg.register_genser Stdarg.wit_uconstr ser_wit_uconstr;
   Ser_genarg.register_genser Stdarg.wit_unit ser_wit_unit;
+  Ser_genarg.register_genser G_proofs.wit_hints_path_entry ser_wit_hintbases_path;
+  Ser_genarg.register_genser G_proofs.wit_opthints ser_wit_opthints;
+  Ser_genarg.register_genser G_proofs.wit_debug ser_wit_debug;
+  Ser_genarg.register_genser G_proofs.wit_eauto_search_strategy ser_wit_eauto_search_strategy;
+
+  Ser_genarg.register_genser G_obligations.wit_withtac ser_wit_withtac;
 
   ()
 
