@@ -199,15 +199,11 @@ end
 let ser_wit_hintbases_path = let module M = Ser_genarg.GSV(A17) in M.genser
 
 module A19 = struct
-  type raw = string list option
-  [@@deriving sexp,hash,compare]
-  type glb = string list option
-  [@@deriving sexp,hash,compare]
-  type top = string list option
+  type t = string list option
   [@@deriving sexp,hash,compare]
 end
 
-let ser_wit_opthints = let module M = Ser_genarg.GS(A19) in M.genser
+let ser_wit_opthints = let module M = Ser_genarg.GSV(A19) in M.genser
 
 (* G_rewrite *)
 
@@ -243,13 +239,13 @@ end
 
 let ser_wit_debug =
   let open Sexplib.Conv in
-  Ser_genarg.mk_uniform sexp_of_bool bool_of_sexp hash_fold_bool compare_bool
+  Ser_genarg.mk_vernac_arg sexp_of_bool bool_of_sexp hash_fold_bool compare_bool
 
 module SWESS = struct
   type t = Ser_class_tactics.search_strategy option
   [@@deriving sexp,hash,compare]
 end
-let ser_wit_eauto_search_strategy = let module M = Ser_genarg.GS0(SWESS) in M.genser
+let ser_wit_eauto_search_strategy = let module M = Ser_genarg.GSV(SWESS) in M.genser
 
 module SWWT = struct
   type t = Gentactic.raw_generic_tactic option
@@ -395,14 +391,14 @@ let register () =
 
   Ser_genarg.register_genser G_auto.wit_auto_using ser_wit_auto_using;
   Ser_genarg.register_genser G_auto.wit_hintbases ser_wit_hintbases;
-  Ser_genarg.register_genser G_auto.wit_hints_path_entry ser_wit_hintbases_path;
-  Ser_genarg.register_genser G_auto.wit_opthints ser_wit_opthints;
+  Ser_genarg.register_genser G_proofs.wit_hints_path_entry ser_wit_hintbases_path;
+  Ser_genarg.register_genser G_proofs.wit_opthints ser_wit_opthints;
 
   Ser_genarg.register_genser G_rewrite.wit_binders G_rewrite.ser_wit_binders;
   Ser_genarg.register_genser G_rewrite.wit_rewstrategy G_rewrite.ser_wit_rewstrategy;
 
-  Ser_genarg.register_genser G_class.wit_debug ser_wit_debug;
-  Ser_genarg.register_genser G_class.wit_eauto_search_strategy ser_wit_eauto_search_strategy;
+  Ser_genarg.register_genser G_proofs.wit_debug ser_wit_debug;
+  Ser_genarg.register_genser G_proofs.wit_eauto_search_strategy ser_wit_eauto_search_strategy;
 
   Ser_genarg.register_genser G_obligations.wit_withtac ser_wit_withtac;
 
