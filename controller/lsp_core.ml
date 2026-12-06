@@ -448,7 +448,19 @@ let do_document ~params =
   let handler = Rq_document.request ~ast ~goals () in
   do_document_request_maybe ~params ~handler
 
-let do_save_vo = do_document_request_maybe ~handler:Rq_save.request
+let do_save_vo ~params =
+  let out_vo = ostring_field "out_vo" params in
+  let out_glob = ostring_field "out_glob" params in
+  let allow_errors =
+    obool_field "allow_errors" params |> Stdlib.Option.value ~default:false
+  in
+  let return_meta =
+    obool_field "return_meta" params |> Stdlib.Option.value ~default:false
+  in
+  let handler =
+    Rq_save.request ~allow_errors ?out_vo ?out_glob ~return_meta ()
+  in
+  do_document_request_maybe ~params ~handler
 let do_lens = do_document_request_maybe ~handler:Rq_lens.request
 
 (* could be smarter *)
