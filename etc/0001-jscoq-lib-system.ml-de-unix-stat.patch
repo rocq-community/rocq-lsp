@@ -20,7 +20,7 @@ index cc70903e62..0211261556 100644
 -    | Unix.S_REG -> f (FileRegular name)
 -    | _ -> ()
 +    if Sys.is_directory path then
-+      if ok && name = base then f (FileDir (path,name))
++      begin if ok && name = base then f (FileDir (path,name)) end
 +    else
 +      f (FileRegular name)
  
