@@ -22,8 +22,8 @@ open Sexplib.Std
 
 module Tok           = Ser_tok
 module Notation_term = Ser_notation_term
+module Notationextern = Ser_notationextern
 module Constrexpr    = Ser_constrexpr
-module Gramlib       = Ser_gramlib
 module Globnames     = Ser_globnames
 module Procq = Ser_procq
 

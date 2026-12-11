@@ -22,6 +22,10 @@ type level =
   [%import: Notationextern.level]
   [@@deriving sexp,yojson,hash,compare]
 
+type g_assoc =
+  [%import: Notationextern.g_assoc]
+  [@@deriving sexp,yojson,hash,compare]
+
 type notation_use =
   [%import: Notationextern.notation_use]
   [@@deriving sexp,yojson,hash,compare]

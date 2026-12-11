@@ -49,7 +49,6 @@ module Genredexpr    = Ser_genredexpr
 module Redexpr       = Ser_redexpr
 module Universes     = Ser_universes
 module Attributes    = Ser_attributes
-module Gramlib       = Ser_gramlib
 module Impargs       = Ser_impargs
 module Typeclasses   = Ser_typeclasses
 module Notationextern = Ser_notationextern
