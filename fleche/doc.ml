@@ -1196,21 +1196,36 @@ let check ~io ~token ~target ~doc () =
 let check ~io ~token ~target ~doc () =
   NewProfile.profile "Doc.check" (fun () -> check ~io ~token ~target ~doc ()) ()
 
-let save ~token ~doc =
+let save_with ?(allow_errors = false) ?out_vo ?out_glob ~token ~doc () =
   match doc.completed with
   | Yes _ ->
-    let st =
-      Util.last doc.nodes |> Stdlib.Option.fold ~some:Node.state ~none:doc.root
+    let has_errors =
+      List.exists
+        (fun node -> List.exists Lang.Diagnostic.is_error (Node.diags node))
+        doc.nodes
     in
-    let uri = doc.uri in
-    let ldir = Coq.Workspace.dirpath_of_uri ~uri in
-    let in_file = Lang.LUri.File.to_string_file uri in
-    Coq.State.in_stateM ~token ~st
-      ~f:(fun () -> Coq.Save.save_vo ~token ~st ~ldir ~in_file)
-      ()
+    if (not allow_errors) && has_errors then
+      let error =
+        Coq.Pp_t.(str "Can't save document containing error diagnostics")
+      in
+      Coq.Protect.E.error error
+    else
+      let st =
+        Util.last doc.nodes |> Stdlib.Option.fold ~some:Node.state ~none:doc.root
+      in
+      let uri = doc.uri in
+      let ldir = Coq.Workspace.dirpath_of_uri ~uri in
+      let in_file = Lang.LUri.File.to_string_file uri in
+      Coq.State.in_stateM ~token ~st
+        ~f:(fun () ->
+          Coq.Save.save_vo_with ?out_vo ?out_glob ~token ~st ~ldir ~in_file ())
+        ()
   | _ ->
     let error = Coq.Pp_t.(str "Can't save document that failed to check") in
     Coq.Protect.E.error error
+
+let save ~token ~doc =
+  save_with ~token ~doc () |> Coq.Protect.E.map ~f:(fun _ -> ())
 
 let doc_to_disk ~doc ~in_file : unit =
   let out_vof = Filename.(remove_extension in_file) ^ ".vof" in
